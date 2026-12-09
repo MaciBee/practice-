@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Todo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a2a24;
+      --muted: #4a6358;
+      --paper: #e8f0ea;
+      --panel: rgba(255, 255, 255, 0.72);
+      --line: rgba(26, 42, 36, 0.14);
+      --accent: #0f7a5a;
+      --accent-hover: #0b5f46;
+      --danger: #9b3b2e;
+      --done: #6b7f74;
+      --shadow: 0 18px 40px rgba(20, 40, 30, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Source Sans 3", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(15, 122, 90, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(196, 145, 60, 0.16), transparent 38%),
+        linear-gradient(160deg, #d9ebe0 0%, #f3f7f2 48%, #e4efe8 100%);
+    }
+
+    main {
+      width: min(640px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 4.5rem 0 3rem;
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-family: "Fraunces", serif;
+      font-size: clamp(2.8rem, 8vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+
+    .lede {
+      margin: 0 0 2rem;
+      max-width: 28ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+      font-size: 1rem;
+      outline: none;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(15, 122, 90, 0.55);
+      box-shadow: 0 0 0 3px rgba(15, 122, 90, 0.12);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .add-btn {
+      padding: 0.85rem 1.15rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .add-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 0.95rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      animation: rise 0.28s ease;
+    }
+
+    .item.done .label {
+      color: var(--done);
+      text-decoration: line-through;
+    }
+
+    .label {
+      margin: 0;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .check {
+      width: 1.15rem;
+      height: 1.15rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      padding: 0.35rem 0.65rem;
+      background: transparent;
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .delete-btn:hover {
+      background: rgba(155, 59, 46, 0.08);
+    }
+
+    .empty {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding-top: 3rem;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Todo</h1>
+    <p class="lede">Capture the next few things, check them off, keep moving.</p>
+
+    <form id="todo-form" autocomplete="off">
+      <input id="todo-input" type="text" name="task" placeholder="Add a task" maxlength="120" required />
+      <button class="add-btn" type="submit">Add</button>
+    </form>
+
+    <ul id="todo-list" class="list" aria-live="polite"></ul>
+    <p id="empty-state" class="empty">No tasks yet. Add one above.</p>
+  </main>
+
+  <script>
+    const form = document.getElementById("todo-form");
+    const input = document.getElementById("todo-input");
+    const list = document.getElementById("todo-list");
+    const emptyState = document.getElementById("empty-state");
+
+    function updateEmptyState() {
+      emptyState.hidden = list.children.length > 0;
+    }
+
+    function createItem(text) {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "check";
+      checkbox.setAttribute("aria-label", "Mark complete");
+
+      const label = document.createElement("p");
+      label.className = "label";
+      label.textContent = text;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "delete-btn";
+      remove.textContent = "Delete";
+
+      checkbox.addEventListener("change", () => {
+        li.classList.toggle("done", checkbox.checked);
+      });
+
+      remove.addEventListener("click", () => {
+        li.remove();
+        updateEmptyState();
+      });
+
+      li.append(checkbox, label, remove);
+      return li;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      list.prepend(createItem(text));
+      input.value = "";
+      input.focus();
+      updateEmptyState();
+    });
+
+    updateEmptyState();
+  </script>
+</body>
+</html>
